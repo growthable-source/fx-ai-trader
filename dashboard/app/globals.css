@@ -1,0 +1,138 @@
+@import "tailwindcss";
+
+/* -----------------------------------------------------------------------------
+   Design tokens — terminal/instrument aesthetic.
+   Dark canvas with a single warm-amber accent. Distinctive type pairing of
+   IBM Plex Mono (body / code) and Instrument Serif (display).
+----------------------------------------------------------------------------- */
+
+@theme {
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-display: "Instrument Serif", "Iowan Old Style", "Apple Garamond",
+    "Baskerville", serif;
+
+  --color-canvas: oklch(0.16 0.01 250);
+  --color-canvas-elev: oklch(0.20 0.01 250);
+  --color-ink: oklch(0.94 0.01 90);
+  --color-ink-dim: oklch(0.68 0.01 90);
+  --color-ink-faint: oklch(0.42 0.01 90);
+  --color-rule: oklch(0.30 0.01 250);
+  --color-accent: oklch(0.78 0.16 70);
+  --color-accent-dim: oklch(0.60 0.12 70);
+  --color-armed: oklch(0.78 0.18 145);
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("https://fonts.gstatic.com/s/ibmplexmono/v19/-F63fjptAgt5VM-kVkqdyU8n5igg1l9kn-s.woff2")
+    format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("https://fonts.gstatic.com/s/ibmplexmono/v19/-F6qfjptAgt5VM-kVkqdyU8n3oQIwlBFhA.woff2")
+    format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("https://fonts.gstatic.com/s/instrumentserif/v4/jizDREVItHgc8qDIbSTKq4XIRQjz-T7sKw.woff2")
+    format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+html,
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-feature-settings: "ss01", "ss02";
+  letter-spacing: -0.005em;
+}
+
+/* Subtle grid texture — visible only at the right scale, never loud. */
+body {
+  background-image:
+    linear-gradient(to right, var(--color-rule) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-rule) 1px, transparent 1px);
+  background-size: 64px 64px;
+  background-position: -1px -1px;
+  background-attachment: fixed;
+  background-color: var(--color-canvas);
+  /* Fade the grid out around the edges so it reads as texture, not interface. */
+  background-blend-mode: overlay;
+  position: relative;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 0%,
+    var(--color-canvas) 75%
+  );
+  z-index: 0;
+}
+
+/* A barely-visible scanline pattern for atmosphere. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 3px,
+    rgba(255, 255, 255, 0.012) 3px,
+    rgba(255, 255, 255, 0.012) 4px
+  );
+  z-index: 1;
+}
+
+@keyframes pulse-armed {
+  0%, 100% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 var(--color-armed);
+  }
+  50% {
+    opacity: 0.85;
+    box-shadow: 0 0 0 6px transparent;
+  }
+}
+
+@keyframes type-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.armed-dot {
+  background: var(--color-armed);
+  animation: pulse-armed 2.4s ease-in-out infinite;
+}
+
+.stagger-in > * {
+  opacity: 0;
+  animation: type-in 0.7s ease-out forwards;
+}
+
+.stagger-in > *:nth-child(1) { animation-delay: 0.05s; }
+.stagger-in > *:nth-child(2) { animation-delay: 0.20s; }
+.stagger-in > *:nth-child(3) { animation-delay: 0.40s; }
+.stagger-in > *:nth-child(4) { animation-delay: 0.65s; }
+.stagger-in > *:nth-child(5) { animation-delay: 0.85s; }
+.stagger-in > *:nth-child(6) { animation-delay: 1.05s; }

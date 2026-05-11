@@ -1,0 +1,90 @@
+# =============================================================================
+# Render deployment manifest for fx-ai-trader
+# =============================================================================
+# Connect this repo to Render and it will provision every service below.
+# Create an Environment Group named "fx-ai-trader" in the Render dashboard
+# containing all variables from .env.example, then link it to each service.
+#
+# All five services share the same Python build but different startCommands.
+# Each one runs a single CLI invocation and exits — Render handles the cron.
+# =============================================================================
+
+services:
+  # ---------------------------------------------------------------------------
+  # data-service: pull latest OANDA candles every 5 minutes
+  # ---------------------------------------------------------------------------
+  - type: cron
+    name: fx-data-collect
+    runtime: python
+    plan: starter
+    schedule: "*/5 * * * *"
+    buildCommand: "pip install uv && uv sync --frozen"
+    startCommand: "uv run python -m data_service.cli collect"
+    envVars:
+      - fromGroup: fx-ai-trader
+
+  # ---------------------------------------------------------------------------
+  # signal-service: compute indicators every 5 minutes (offset by 1m)
+  # ---------------------------------------------------------------------------
+  - type: cron
+    name: fx-signals-compute
+    runtime: python
+    plan: starter
+    schedule: "1-59/5 * * * *"
+    buildCommand: "pip install uv && uv sync --frozen"
+    startCommand: "uv run python -m signal_service.cli compute"
+    envVars:
+      - fromGroup: fx-ai-trader
+
+  # ---------------------------------------------------------------------------
+  # claude-analyst: hourly LLM-driven analyst memo
+  # ---------------------------------------------------------------------------
+  - type: cron
+    name: fx-claude-analyze
+    runtime: python
+    plan: starter
+    schedule: "0 * * * *"
+    buildCommand: "pip install uv && uv sync --frozen"
+    startCommand: "uv run python -m claude_analyst.cli analyze"
+    envVars:
+      - fromGroup: fx-ai-trader
+
+  # ---------------------------------------------------------------------------
+  # strategy-engine: produce trade decisions (5 min after analyst)
+  # ---------------------------------------------------------------------------
+  - type: cron
+    name: fx-strategy-decide
+    runtime: python
+    plan: starter
+    schedule: "5 * * * *"
+    buildCommand: "pip install uv && uv sync --frozen"
+    startCommand: "uv run python -m strategy_engine.cli decide"
+    envVars:
+      - fromGroup: fx-ai-trader
+
+  # ---------------------------------------------------------------------------
+  # executor: route decisions through risk-manager and execute (10 min after)
+  # ---------------------------------------------------------------------------
+  - type: cron
+    name: fx-executor-run
+    runtime: python
+    plan: starter
+    schedule: "10 * * * *"
+    buildCommand: "pip install uv && uv sync --frozen"
+    startCommand: "uv run python -m executor.cli run"
+    envVars:
+      - fromGroup: fx-ai-trader
+
+  # ---------------------------------------------------------------------------
+  # dashboard: Next.js web service. Reads Supabase, shows P&L + recent
+  # decisions/memos. Free plan is fine for personal use.
+  # ---------------------------------------------------------------------------
+  - type: web
+    name: fx-dashboard
+    runtime: node
+    plan: free
+    rootDir: dashboard
+    buildCommand: "npm install && npm run build"
+    startCommand: "npm start"
+    envVars:
+      - fromGroup: fx-ai-trader

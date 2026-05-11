@@ -1,0 +1,34 @@
+[project]
+name = "fx-ai-trader"
+version = "0.1.0"
+description = "AI-assisted FX trading research platform"
+requires-python = ">=3.11"
+
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[tool.uv.sources]
+common         = { workspace = true }
+data-service   = { workspace = true }
+signal-service = { workspace = true }
+claude-analyst = { workspace = true }
+strategy-engine = { workspace = true }
+risk-manager   = { workspace = true }
+executor       = { workspace = true }
+backtester     = { workspace = true }
+
+# Top-level deps so `uv sync` from the repo root pulls everything for local dev.
+[project.optional-dependencies]
+dev = [
+    "common",
+    "data-service",
+    "signal-service",
+    "claude-analyst",
+    "strategy-engine",
+    "risk-manager",
+    "executor",
+    "backtester",
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "ruff>=0.4",
+]
